@@ -1,0 +1,26 @@
+# --- Compilados y empaquetados ---
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# --- IntelliJ IDEA ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# --- Maven ---
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+mvnw
+mvnw.cmd
+
+# --- Archivos del Sistema ---
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log

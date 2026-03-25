@@ -1,0 +1,182 @@
+Proyecto demoFX
+
+Este proyecto es una aplicacion JavaFX que simula el registro y autenticacion de usuarios.
+La arquitectura combina MVC con los patrones Builder, Factory, Strategy y Repository.
+
+Resumen general del flujo
+- La interfaz visual esta definida en auth-view.fxml.
+- AuthController recibe los eventos de la vista.
+- AuthController delega la logica de negocio a AuthService.
+- AuthService consulta y guarda usuarios a traves de UserRepository.
+- InMemoryUserRepository almacena los usuarios en memoria.
+- Para login, AuthService usa AuthStrategyFactory para decidir si buscar por username o por email.
+
+Explicacion de cada clase
+
+1. DemoFxApplication
+- Es la clase principal de JavaFX.
+- Carga el archivo auth-view.fxml.
+- Crea la ventana, configura el tamano minimo y muestra la aplicacion.
+
+2. HelloApplication
+- Contiene un metodo main que arranca DemoFxApplication.
+- Funciona como punto de entrada para ejecutar la app.
+
+3. Launcher
+- Tambien contiene un metodo main para lanzar DemoFxApplication.
+- En la practica cumple el mismo rol que HelloApplication.
+
+4. AuthController
+- Es el controlador de la interfaz.
+- Conecta los componentes del archivo FXML con la logica Java.
+- Crea una instancia de AuthService usando InMemoryUserRepository.
+- Inicializa el ChoiceBox de roles, la lista visual de usuarios y los mensajes de estado.
+- Atiende las acciones principales:
+  - handleRegister(): registra un nuevo usuario.
+  - handleLogin(): autentica por usuario o correo.
+  - handleLogout(): cierra la sesion actual.
+- Tambien carga usuarios de ejemplo con seedDemoUsers() y refresca la lista con refreshUsers().
+
+5. AuthStrategyFactory
+- Decide que estrategia de autenticacion usar.
+- Si el identificador contiene "@", devuelve EmailAuthenticationStrategy.
+- Si no, devuelve UsernameAuthenticationStrategy.
+- Su objetivo es evitar ifs repetidos dentro del servicio y encapsular la decision.
+
+6. AuthenticationStrategy
+- Es una interfaz.
+- Define el contrato comun para buscar un usuario segun un identificador.
+- Permite cambiar la forma de autenticacion sin modificar AuthService.
+
+7. EmailAuthenticationStrategy
+- Implementa AuthenticationStrategy.
+- Busca un usuario usando userRepository.findByEmail(identifier).
+- Se usa cuando el login se hace con correo.
+
+8. UsernameAuthenticationStrategy
+- Implementa AuthenticationStrategy.
+- Busca un usuario usando userRepository.findByUsername(identifier).
+- Se usa cuando el login se hace con nombre de usuario.
+
+9. User
+- Es la entidad principal del sistema.
+- Representa a un usuario registrado.
+- Guarda nombre completo, email, username, passwordHash, role y createdAt.
+- Incluye getDisplaySummary() para mostrar un resumen amigable en la interfaz.
+- Usa una clase interna Builder para construir objetos User de manera mas clara y controlada.
+
+10. Role
+- Es un enum con los roles disponibles: ADMIN y CLIENT.
+- Incluye el metodo from(String raw) para convertir texto en rol.
+- Si no se recibe valor, usa CLIENT como predeterminado.
+
+11. AuthResult
+- Es un record que encapsula el resultado de una operacion de autenticacion o registro.
+- Contiene:
+  - success: indica si la operacion salio bien.
+  - message: mensaje para mostrar al usuario.
+  - user: usuario asociado, si existe.
+- Tiene metodos de fabrica:
+  - success(...)
+  - failure(...)
+
+12. UserRepository
+- Es la abstraccion de acceso a datos para usuarios.
+- Define las operaciones basicas del repositorio:
+  - save(User user)
+  - findByUsername(String username)
+  - findByEmail(String email)
+  - findAll()
+- Gracias a esta interfaz, AuthService no depende de una implementacion concreta.
+- Esto permite reemplazar el almacenamiento en memoria por una base de datos sin reescribir la logica del servicio.
+
+13. InMemoryUserRepository
+- Es la implementacion concreta de UserRepository.
+- Guarda los usuarios en una lista en memoria.
+- save(User user): agrega el usuario a la lista.
+- findByUsername(...): busca ignorando mayusculas y minusculas.
+- findByEmail(...): busca ignorando mayusculas y minusculas.
+- findAll(): devuelve todos los usuarios ordenados por fecha de creacion.
+- Es util para pruebas, demos y ejemplos pequenos porque no requiere base de datos.
+- Su limitacion principal es que los datos se pierden al cerrar la aplicacion.
+
+14. AuthService
+- Es la clase mas importante de la logica de negocio.
+- Centraliza las reglas de registro, login, logout y consulta de usuarios.
+- Actua como intermediario entre el controlador y el repositorio.
+
+AuthService
+- Recibe un UserRepository por constructor.
+- Esto aplica inyeccion de dependencias y desacopla la logica del tipo de almacenamiento.
+- Mantiene el usuario autenticado actualmente en authenticatedUser.
+
+Responsabilidades principales de AuthService
+- Validar el registro:
+  - verifica que los campos no esten vacios.
+  - valida que el correo tenga "@". 
+  - valida longitud minima de contrasena.
+  - evita duplicados por username o email.
+- Crear el usuario:
+  - usa User.Builder para construir la entidad.
+  - normaliza email y username.
+  - convierte el rol usando Role.from(...).
+  - asigna fecha de creacion con LocalDateTime.now().
+- Proteger la contrasena:
+  - no guarda la contrasena en texto plano.
+  - la transforma con Base64 en el metodo encode(...).
+  - Nota: Base64 no es un hash seguro real; para un sistema productivo deberia usarse BCrypt, Argon2 o similar.
+- Gestionar login:
+  - usa AuthStrategyFactory para elegir si la busqueda es por email o username.
+  - consulta el repositorio con la estrategia correcta.
+  - compara la contrasena codificada.
+  - guarda el usuario autenticado si las credenciales son correctas.
+- Gestionar logout:
+  - limpia authenticatedUser.
+- Exponer usuarios registrados:
+  - obtiene la lista completa mediante getRegisteredUsers().
+
+Por que AuthService es clave
+- Evita que el controlador tenga reglas de negocio.
+- Hace que la vista solo se encargue de capturar eventos y mostrar resultados.
+- Facilita pruebas unitarias porque concentra la logica importante en una sola clase.
+- Permite cambiar la interfaz o el repositorio sin romper la logica principal.
+
+Repository
+
+Objetivo de la capa Repository
+- Separar la logica de negocio del mecanismo de almacenamiento.
+- Dar una API simple para guardar y consultar usuarios.
+- Permitir que el resto del sistema trabaje contra una interfaz y no contra detalles de implementacion.
+
+Como se usa en este proyecto
+- AuthController nunca guarda usuarios directamente.
+- AuthController llama a AuthService.
+- AuthService usa UserRepository.
+- InMemoryUserRepository resuelve las operaciones concretas.
+
+Ventajas de este enfoque
+- Bajo acoplamiento: AuthService depende de una interfaz.
+- Facilidad de cambio: se podria crear JdbcUserRepository, JpaUserRepository o FileUserRepository.
+- Mejor mantenimiento: las reglas de negocio y la persistencia quedan separadas.
+- Mejor testeo: se puede simular el repositorio sin tocar la interfaz.
+
+15. module-info.java
+- Define el modulo Java de la aplicacion.
+- Declara dependencias con javafx.controls, javafx.fxml y bootstrapfx.
+- Exporta los paquetes para que puedan ser usados desde fuera del modulo.
+- Abre paquetes a javafx.fxml para permitir la carga de controladores y vistas.
+
+Relacion entre Service y Repository
+- AuthService decide que hacer.
+- UserRepository decide como obtener o guardar los datos.
+- InMemoryUserRepository ejecuta esa persistencia en memoria.
+- Esta separacion hace que la aplicacion sea mas clara, escalable y facil de extender.
+
+Conclusiones
+- La clase central de negocio es AuthService.
+- La capa de persistencia esta representada por UserRepository e InMemoryUserRepository.
+- El controlador solo coordina la interfaz.
+- Los modelos representan los datos.
+- Factory y Strategy ayudan a resolver el login de forma flexible y ordenada.
+
+

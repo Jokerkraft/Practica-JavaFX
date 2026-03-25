@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="620.0" prefWidth="900.0" style="-fx-background-color: linear-gradient(to bottom right, #f4f7fb, #dfe7f1);" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demofx.controller.AuthController">
+    <padding>
+        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+    </padding>
+    <left>
+        <VBox prefWidth="380.0" spacing="18.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 18; -fx-padding: 24;">
+            <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #16324f;" text="Acceso Seguro" />
+            <Label style="-fx-font-size: 14px; -fx-text-fill: #4a657d;" text="Simulador de registro y autenticacion con MVC, Factory, Strategy y Builder." wrapText="true" />
+            <Separator />
+            <TabPane tabClosingPolicy="UNAVAILABLE">
+                <tabs>
+                    <Tab text="Registro">
+                        <content>
+                            <VBox spacing="12.0" style="-fx-padding: 16;">
+                                <Label text="Nombre completo" />
+                                <TextField fx:id="registerNameField" promptText="Ej. Maria Lopez" />
+                                <Label text="Correo" />
+                                <TextField fx:id="registerEmailField" promptText="correo@demo.local" />
+                                <Label text="Usuario" />
+                                <TextField fx:id="registerUsernameField" promptText="usuario_unico" />
+                                <Label text="Contraseña" />
+                                <PasswordField fx:id="registerPasswordField" promptText="Minimo 6 caracteres" />
+                                <Label text="Rol" />
+                                <ChoiceBox fx:id="registerRoleChoice" />
+                                <Button mnemonicParsing="false" onAction="#handleRegister" style="-fx-background-color: #16324f; -fx-text-fill: white; -fx-font-weight: bold;" text="Registrar usuario" />
+                                <Label fx:id="registerMessageLabel" style="-fx-text-fill: #0f5f3d;" wrapText="true" />
+                            </VBox>
+                        </content>
+                    </Tab>
+                    <Tab text="Login">
+                        <content>
+                            <VBox spacing="12.0" style="-fx-padding: 16;">
+                                <Label text="Usuario o correo" />
+                                <TextField fx:id="loginIdentifierField" promptText="ana o ana@demo.local" />
+                                <Label text="Contraseña" />
+                                <PasswordField fx:id="loginPasswordField" promptText="Ingresa la contraseña" />
+                                <HBox spacing="10.0">
+                                    <Button mnemonicParsing="false" onAction="#handleLogin" style="-fx-background-color: #1d6f42; -fx-text-fill: white; -fx-font-weight: bold;" text="Iniciar sesion" />
+                                    <Button mnemonicParsing="false" onAction="#handleLogout" style="-fx-background-color: #cdd8e5; -fx-text-fill: #16324f;" text="Cerrar sesion" />
+                                </HBox>
+                                <Label fx:id="loginMessageLabel" style="-fx-text-fill: #16324f;" wrapText="true" />
+                            </VBox>
+                        </content>
+                    </Tab>
+                </tabs>
+            </TabPane>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="18.0" style="-fx-background-color: rgba(22,50,79,0.94); -fx-background-radius: 18; -fx-padding: 24;">
+            <Label style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;" text="Estado del sistema" />
+            <Label fx:id="currentUserLabel" style="-fx-font-size: 16px; -fx-text-fill: #dce7f2;" wrapText="true" />
+            <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;" text="Usuarios registrados" />
+            <ListView fx:id="usersListView" prefHeight="420.0" style="-fx-background-color: white; -fx-background-radius: 12;" />
+        </VBox>
+    </center>
+</BorderPane>
